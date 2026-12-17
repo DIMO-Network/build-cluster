@@ -39,9 +39,11 @@ spec:
   scaleTargetRef:
     name: dimo-runner-medium
   minReplicas: 0
-  maxReplicas: 1
+  # 3: one dimo-monorepo push can build three apps' images at once.
+  maxReplicas: 3
   metrics:
     - type: TotalNumberOfQueuedAndInProgressWorkflowRuns
       repositoryNames:
         - Macaron
         - dis
+        - dimo-monorepo
