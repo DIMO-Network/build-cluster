@@ -5,11 +5,12 @@ cluster-autoscaler:
   nodeSelector:
     role: core
   cloudProvider: aws
+  awsRegion: us-east-1
+  # Keep the autoscaler minor version equal to the control plane's.
+  image:
+    tag: v1.36.2
   autoDiscovery:
     clusterName: build-cluster
-  extraArgs:
-    stderrthreshold: warn
-    v: 1
   rbac:
     create: true
   extraArgs:
@@ -37,9 +38,11 @@ actions-runner-controller:
     requests:
       cpu: 200m
       memory: 512Mi
+  # Single replica: maxUnavailable (not minAvailable: 1) so node drains and
+  # nodegroup upgrades can evict it.
   podDisruptionBudget:
     enabled: true
-    minAvailable: 1
+    maxUnavailable: 1
   
   authSecret:
     create: true
