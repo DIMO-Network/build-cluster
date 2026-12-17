@@ -3,106 +3,81 @@ kind: ClusterConfig
 metadata:
   name: build-cluster
   region: us-east-1
-  version: "1.27"
+  version: "1.37"
 availabilityZones: ["us-east-1a", "us-east-1b", "us-east-1c"]
 secretsEncryption:
-  keyARN: YOUR_KEY_ARN
+  keyARN: YOUR_KEY_ARN  # see README "Step 1"; never commit the real ARN
 
 addons:
   - name: coredns
   - name: vpc-cni
   - name: kube-proxy
 
+# All node groups are ON_DEMAND: the org Compute Savings Plan covers on-demand
+# EC2 (to 2028-08-20) but never spot, so spot capacity costs extra on top of the
+# already-paid commitment. Instance types are listed cheapest first; EKS uses
+# the "prioritized" on-demand allocation strategy, so the first one with
+# capacity wins.
+#
+# AL2 has no EKS AMIs past 1.32, so every group runs AmazonLinux2023.
 managedNodeGroups:
-  - name: static-nodes
-    amiFamily: AmazonLinux2
+  - name: core
+    amiFamily: AmazonLinux2023
     labels:
       role: core
-    #we can omit tags with this flag
     propagateASGTags: true
     privateNetworking: true
-    instanceSelector:
-      vCPUs: 2
-      memory: 4GiB #
-      cpuArchitecture: x86_64 # default value
-    spot: true
+    instanceTypes: ["t3a.medium", "t3.medium", "c6a.large", "c5a.large"]
     minSize: 1
     maxSize: 1
     desiredCapacity: 1
     volumeSize: 20
     volumeEncrypted: true
-
     iam:
       withAddonPolicies:
         autoScaler: true
         externalDNS: true
         certManager: true
         awsLoadBalancerController: true
-  - name: dynamic-nodes-small
-    amiFamily: AmazonLinux2
+  - name: small
+    amiFamily: AmazonLinux2023
     labels:
       role: worker
       size: small
     propagateASGTags: true
     privateNetworking: true
-    instanceSelector:
-      vCPUs: 2
-      memory: 4GiB
-      cpuArchitecture: x86_64 # default value
-    spot: true
+    instanceTypes: ["t3a.medium", "t3.medium", "c6a.large", "c5a.large", "c6i.large", "c5.large"]
     minSize: 1
-    maxSize: 2
+    maxSize: 3
     desiredCapacity: 1
     volumeSize: 20
     volumeEncrypted: true
-  - name: dynamic-nodes-medium
-    amiFamily: AmazonLinux2
+  - name: medium
+    amiFamily: AmazonLinux2023
     labels:
       role: worker
       size: medium
     propagateASGTags: true
     privateNetworking: true
-    instanceSelector:
-      vCPUs: 4
-      memory: 8GiB
-      cpuArchitecture: x86_64 # default value
-    spot: true
+    instanceTypes: ["c6a.xlarge", "c5a.xlarge", "c6i.xlarge", "c5.xlarge"]
     minSize: 0
-    maxSize: 1
+    maxSize: 3
     desiredCapacity: 0
     volumeSize: 40
     volumeEncrypted: true
-  - name: dynamic-nodes-large
-    amiFamily: AmazonLinux2
+  - name: large
+    amiFamily: AmazonLinux2023
     labels:
       role: worker
       size: large
     propagateASGTags: true
     privateNetworking: true
-    instanceSelector:
-      vCPUs: 8
-      memory: 16GiB
-      cpuArchitecture: x86_64 # default value
-    spot: true
+    instanceTypes: ["c6a.2xlarge", "c5a.2xlarge", "c6i.2xlarge", "c5.2xlarge"]
     minSize: 0
-    maxSize: 1
+    maxSize: 2
     desiredCapacity: 0
     volumeSize: 40
     volumeEncrypted: true
-  - name: dynamic-nodes-enclave
-    amiFamily: AmazonLinux2
-    labels:
-      role: worker
-      size: medium
-      enclave: "true"
-    propagateASGTags: true
-    privateNetworking: true
-    launchTemplate:
-      id: lt-066aabaedd97bc992
-      version: "1"
-    minSize: 0
-    maxSize: 1
-    desiredCapacity: 0
 vpc:
   clusterEndpoints:
     privateAccess: true

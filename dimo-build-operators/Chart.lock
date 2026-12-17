@@ -4,6 +4,6 @@ dependencies:
   version: 0.23.7
 - name: cluster-autoscaler
   repository: https://kubernetes.github.io/autoscaler
-  version: 9.43.1
-digest: sha256:590a8a1eeaa18a72c0618fa86407e5479072b302ba318d1fc53eb42f8e497b7a
-generated: "2024-10-23T10:01:13.912487-04:00"
+  version: 9.61.0
+digest: sha256:1502eae4acd6e5cc585922a9bc205c22c5fff6cc03d1fd68394bffd4c9a2ed95
+generated: "2026-12-17T10:00:53.268115+02:00"
