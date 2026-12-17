@@ -8,7 +8,7 @@ cluster-autoscaler:
   awsRegion: us-east-1
   # Keep the autoscaler minor version equal to the control plane's.
   image:
-    tag: v1.36.2
+    tag: v1.37.0
   autoDiscovery:
     clusterName: build-cluster
   rbac:
