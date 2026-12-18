@@ -39,8 +39,9 @@ spec:
   scaleTargetRef:
     name: dimo-runner-large
   minReplicas: 0
-  # 2: dimo-node builds nodectl for amd64 and arm64 as two parallel jobs.
-  maxReplicas: 2
+  # 4: each dimo-node nodectl build runs two parallel jobs (amd64, arm64), and
+  # several branches build at once; 2 left builds queued for 30+ minutes.
+  maxReplicas: 4
   metrics:
     - type: TotalNumberOfQueuedAndInProgressWorkflowRuns
       repositoryNames:
