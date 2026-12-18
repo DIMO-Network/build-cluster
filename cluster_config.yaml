@@ -74,7 +74,7 @@ managedNodeGroups:
     privateNetworking: true
     instanceTypes: ["c6a.2xlarge", "c5a.2xlarge", "c6i.2xlarge", "c5.2xlarge"]
     minSize: 0
-    maxSize: 2
+    maxSize: 4
     desiredCapacity: 0
     volumeSize: 40
     volumeEncrypted: true
